@@ -142,7 +142,7 @@ async function seed() {
         { name: 'Odnes si své jídlo', category: 'checkout' },
         { name: 'Odnes po sobě odpadky, ideálně vezmi něco i do popelnice', category: 'checkout' },
         { name: 'Ukliď si místo na spaní a vrať matraci', category: 'checkout' },
-        { name: 'Ukliď si stůl (Jirka řekne, kam co patří)', category: 'checkout' },
+        { name: 'Ukliď si stůl a židli (Jirka řekne, kam co patří)', category: 'checkout' },
         { name: 'Všechno nádobí umyté a uklizené', category: 'checkout_last' },
         { name: 'Všechny odpadky odnesené', category: 'checkout_last' },
         { name: 'Vysáté patro i mezipatro', category: 'checkout_last' },
