@@ -137,17 +137,17 @@ async function seed() {
   if (!checkoutSeeded) {
     await prisma.packingItem.createMany({
       data: [
-        { name: 'Sbal si kabely, prodlužovačky a ovladače', category: 'checkout' },
-        { name: 'Umyj své nádobí, nebo ho dej do myčky', category: 'checkout' },
-        { name: 'Vynes své lahve, plechovky a odpadky', category: 'checkout' },
-        { name: 'Odvez si zbytky jídla, které jsi přivezl', category: 'checkout' },
-        { name: 'Svleč povlečení a ukliď si místo na spaní', category: 'checkout' },
-        { name: 'Ukliď si místo u stolu', category: 'checkout' },
-        { name: 'Napiš do chatu, co tu necháváš a pro koho', category: 'checkout' },
-        { name: 'Vynést všechny odpadky a vytřídit lahve', category: 'checkout_last' },
-        { name: 'Umýt nádobí a vyklidit lednici', category: 'checkout_last' },
-        { name: 'Vysát a zamést', category: 'checkout_last' },
-        { name: 'Zkontrolovat okna, topení a světla', category: 'checkout_last' },
+        { name: 'Vrať půjčené věci a kabely těm, kdo ti je půjčili', category: 'checkout' },
+        { name: 'Umyj po sobě nádobí (myčka tu není)', category: 'checkout' },
+        { name: 'Odnes si své jídlo', category: 'checkout' },
+        { name: 'Odnes po sobě odpadky, ideálně vezmi něco i do popelnice', category: 'checkout' },
+        { name: 'Ukliď si místo na spaní a vrať matraci', category: 'checkout' },
+        { name: 'Ukliď si stůl (Jirka řekne, kam co patří)', category: 'checkout' },
+        { name: 'Všechno nádobí umyté a uklizené', category: 'checkout_last' },
+        { name: 'Všechny odpadky odnesené', category: 'checkout_last' },
+        { name: 'Vysáté patro i mezipatro', category: 'checkout_last' },
+        { name: 'Zavřená okna, stopnuté topení, zhasnuto', category: 'checkout_last' },
+        { name: 'Stoly odnesené', category: 'checkout_last' },
       ],
     })
     await prisma.setting.create({ data: { key: 'checkoutSeeded', value: '1' } })
