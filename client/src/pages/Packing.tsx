@@ -86,7 +86,7 @@ export function Packing() {
 
       <h2 id="odjezd" className="page-heading mt-12 mb-1">Než odjedeš</h2>
       <p className="text-zinc-500 text-sm mb-6">
-        Krátký seznam, ať po nás chata zůstane v pořádku a nikdo nemusí uklízet za ostatní.
+        Krátký seznam, ať po nás místo zůstane v pořádku a nikdo nemusí uklízet za ostatní.
         V den tvého odjezdu se sám ukáže na stránce akce. Odškrtávání vidíš jen ty.
       </p>
       <CheckoutChecklist storageKey={`checkout:global:${user?.id}`} isAdmin={isAdmin} />
