@@ -3,9 +3,10 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { PACKING_CATEGORIES, PACKING_CATEGORY_ICONS } from '../lib/constants'
 import type { PackingItem } from '../lib/types'
+import { CheckoutChecklist } from '../components/CheckoutChecklist'
 
 export function Packing() {
-  const { isAdmin } = useAuth()
+  const { user, isAdmin } = useAuth()
   const [items, setItems] = useState<PackingItem[]>([])
   const [newItem, setNewItem] = useState({ name: '', category: 'general' })
 
@@ -82,6 +83,13 @@ export function Packing() {
           <button type="submit" className="btn-primary sm:w-auto">Přidat</button>
         </form>
       )}
+
+      <h2 id="odjezd" className="page-heading mt-12 mb-1">Než odjedeš</h2>
+      <p className="text-zinc-500 text-sm mb-6">
+        Krátký seznam, ať po nás chata zůstane v pořádku a nikdo nemusí uklízet za ostatní.
+        V den tvého odjezdu se sám ukáže na stránce akce. Odškrtávání vidíš jen ty.
+      </p>
+      <CheckoutChecklist storageKey={`checkout:global:${user?.id}`} isAdmin={isAdmin} />
     </div>
   )
 }

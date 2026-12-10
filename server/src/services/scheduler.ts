@@ -90,6 +90,46 @@ async function sendDayOfNotification(partyId: number, party: { name: string; loc
   })
 }
 
+/** Wall-clock date (YYYY-MM-DD) of a stored floating time: its UTC fields hold local time. */
+const floatingDay = (d: Date) => d.toISOString().slice(0, 10)
+const localToday = () => {
+  const n = new Date()
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
+}
+
+/** Morning nudge on any party day someone leaves. Names nobody: it's a reminder, not a roll call. */
+async function checkCheckoutNudge() {
+  // Catch-up after a restart is fine in the morning; an afternoon nudge comes too late to help
+  if (new Date().getHours() >= 12) return
+  const today = localToday()
+  const parties = await prisma.party.findMany({
+    include: { attendance: { where: { status: { not: 'declined' } } } },
+  })
+  for (const party of parties) {
+    const start = floatingDay(party.startDate)
+    const end = floatingDay(party.endDate)
+    if (today < start || today > end) continue
+    const leaving = party.attendance.filter(a => floatingDay(a.departure ?? party.endDate) === today).length
+    if (leaving === 0) continue
+    const type = `checkout_${today}`
+    if (await alreadySent(party.id, type)) continue
+    const lastDay = today === end
+    await sendWebhook({
+      embeds: [{
+        title: lastDay ? `🧹 Poslední den — ${party.name}` : '🧹 Kdo dnes odjíždí',
+        description: lastDay
+          ? 'Díky za skvělou lanku! Než se rozjedeme, projděte si v appce checklist „Než odjedeš", ať tu po nás nic nezůstane.'
+          : 'Než vyrazíš, mrkni v appce na checklist „Než odjedeš". Pár minut a ostatním po tobě nezůstane práce. Díky! 🙏',
+        color: 0x66c0f4,
+        fields: [{ name: 'Odkaz', value: `[Otevřít checklist](${APP_URL}/party/${party.id})` }],
+        timestamp: new Date().toISOString(),
+      }],
+    })
+    await markSent(party.id, type)
+    console.log(`[Scheduler] Sent checkout nudge for "${party.name}"`)
+  }
+}
+
 async function alreadySent(partyId: number, type: string): Promise<boolean> {
   const existing = await prisma.sentNotification.findUnique({
     where: { partyId_type: { partyId, type } },
@@ -222,6 +262,8 @@ async function checkDailyNotifications() {
         }
       }
     }
+
+    await checkCheckoutNudge()
   } catch (err) {
     console.error('[Scheduler] Error checking daily notifications:', err)
   }

@@ -43,3 +43,9 @@ export const PACKING_CATEGORY_ICONS: Record<string, string> = {
   food: '🍕',
   other: '📦',
 }
+
+/** Checklist "Než odjedeš" lives in PackingItem under these categories (hidden from the packing list). */
+export const CHECKOUT_CATEGORIES: Record<string, { label: string; hint: string }> = {
+  checkout: { label: 'Když odjíždíš', hint: 'Kdykoli odjíždíš, i dřív než ostatní' },
+  checkout_last: { label: 'Poslední den, všichni společně', hint: 'Závěrečný úklid, ať se nikdo nedře sám' },
+}

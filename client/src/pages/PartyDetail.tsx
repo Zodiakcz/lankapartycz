@@ -11,7 +11,8 @@ import { HeroBackdrop, useGoldArt } from '../components/HeroBackdrop'
 import { Menu, MenuItem } from '../components/Menu'
 import { ScrollTabs } from '../components/ScrollTabs'
 import { Avatar } from '../components/Avatar'
-import { partyWindow, stays, tally, presentOnDay, presentAt, movesOnDay, scheduleTime, fmtTime, fmtDayTime, people, DAY, type Move } from '../lib/presence'
+import { CheckoutChecklist } from '../components/CheckoutChecklist'
+import { partyWindow, nowFloating, stays, tally, presentOnDay, presentAt, movesOnDay, scheduleTime, fmtTime, fmtDayTime, people, DAY, type Move } from '../lib/presence'
 import qrCode from '../img/qr_code.jpg'
 
 export function PartyDetail() {
@@ -277,6 +278,14 @@ export function PartyDetail() {
     : <span className="badge badge-yellow">Místo čeká na rezervaci</span>
   const isPast = new Date(party.endDate) < new Date()
 
+  // "Než odjedeš": pops up on the day you leave (no departure filled in = the last party day)
+  const myAtt = attendance.find(a => a.userId === user?.id && a.status !== 'declined')
+  const todayFloating = new Date(nowFloating()).toISOString().slice(0, 10)
+  const lastDay = party.endDate.slice(0, 10)
+  const leavingToday = !!myAtt && (myAtt.departure ?? party.endDate).slice(0, 10) === todayFloating
+    && todayFloating >= party.startDate.slice(0, 10) && todayFloating <= lastDay
+  const checkoutKey = `checkout:${partyId}:${user?.id}`
+
   return (
     <div>
       {/* Hero: blurred gold-game art behind the party name, Steam store-page style */}
@@ -403,6 +412,17 @@ export function PartyDetail() {
       {/* Info Tab */}
       {tab === 'info' && (
         <div className="space-y-6">
+          {leavingToday && (
+            <section className="card p-4 border border-indigo-400/40">
+              <h2 className="text-lg font-semibold text-zinc-100">👋 Odjíždíš dnes? Díky, že jsi dorazil!</h2>
+              <p className="text-sm text-zinc-400 mt-1 mb-4">
+                Než vyrazíš, projdi si tenhle krátký seznam, ať po tobě ostatním nezůstane práce.
+                Odškrtávání vidíš jen ty.
+              </p>
+              <CheckoutChecklist storageKey={checkoutKey} partyId={partyId}
+                only={todayFloating === lastDay ? undefined : ['checkout']} />
+            </section>
+          )}
           {/* Attendance */}
           <section>
             <h2 className="section-heading">Moje účast</h2>
@@ -461,6 +481,17 @@ export function PartyDetail() {
                 </div>
               </div>
             </form>
+            {myAtt && !leavingToday && !isPast && (
+              <details className="card mt-3 group">
+                <summary className="px-4 py-3 cursor-pointer text-sm text-zinc-300 select-none list-none flex items-center justify-between">
+                  <span>🧹 Než odjedeš: krátký checklist</span>
+                  <span className="text-zinc-500 group-open:rotate-90 transition-transform">›</span>
+                </summary>
+                <div className="px-4 pb-4">
+                  <CheckoutChecklist storageKey={checkoutKey} partyId={partyId} />
+                </div>
+              </details>
+            )}
           </section>
 
           {/* Who's coming */}
