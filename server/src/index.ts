@@ -138,7 +138,7 @@ async function seed() {
     await prisma.packingItem.createMany({
       data: [
         { name: 'Vrať půjčené věci a kabely těm, kdo ti je půjčili', category: 'checkout' },
-        { name: 'Umyj po sobě nádobí (myčka tu není)', category: 'checkout' },
+        { name: 'Umyj po sobě nádobí', category: 'checkout' },
         { name: 'Odnes si své jídlo', category: 'checkout' },
         { name: 'Odnes po sobě odpadky, ideálně vezmi něco i do popelnice', category: 'checkout' },
         { name: 'Ukliď si místo na spaní a vrať matraci', category: 'checkout' },
